@@ -21,6 +21,78 @@ export function updateUserProfile () {
       return
     }
 
+    const host = req.get('host')
+    const origin = req.headers.origin
+    const referer = req.headers.referer
+
+    const getHost = (urlStr?: string): string | null => {
+      if (!urlStr) return null
+      try {
+        const url = new URL(urlStr)
+        return url.host
+      } catch {
+        return null
+      }
+    }
+
+    const originHost = getHost(origin as string)
+    const refererHost = getHost(referer as string)
+
+    let csrfChallengeUrlHost: string | null = null
+    try {
+      const challengeUrl = config.get<string>('challenges.overwriteUrlForCsrfChallenge')
+      if (challengeUrl) {
+        csrfChallengeUrlHost = getHost(challengeUrl.includes('://') ? challengeUrl : `http://${challengeUrl}`)
+      }
+    } catch {
+      // ignore
+    }
+
+    if (origin && originHost !== host && originHost !== csrfChallengeUrlHost) {
+      next(new Error('Blocked illegal activity by ' + req.socket.remoteAddress))
+      return
+    }
+    if (referer && refererHost !== host && refererHost !== csrfChallengeUrlHost) {
+      next(new Error('Blocked illegal activity by ' + req.socket.remoteAddress))
+      return
+    }
+
+    const host = req.get('host')
+    const origin = req.headers.origin
+    const referer = req.headers.referer
+
+    const getHost = (urlStr?: string): string | null => {
+      if (!urlStr) return null
+      try {
+        const url = new URL(urlStr)
+        return url.host
+      } catch {
+        return null
+      }
+    }
+
+    const originHost = getHost(origin as string)
+    const refererHost = getHost(referer as string)
+
+    let csrfChallengeUrlHost: string | null = null
+    try {
+      const challengeUrl = config.get<string>('challenges.overwriteUrlForCsrfChallenge')
+      if (challengeUrl) {
+        csrfChallengeUrlHost = getHost(challengeUrl.includes('://') ? challengeUrl : `http://${challengeUrl}`)
+      }
+    } catch {
+      // ignore
+    }
+
+    if (origin && originHost !== host && originHost !== csrfChallengeUrlHost) {
+      next(new Error('Blocked illegal activity by ' + req.socket.remoteAddress))
+      return
+    }
+    if (referer && refererHost !== host && refererHost !== csrfChallengeUrlHost) {
+      next(new Error('Blocked illegal activity by ' + req.socket.remoteAddress))
+      return
+    }
+
     try {
       const user = await UserModel.findByPk(loggedInUser.data.id)
       if (!user) {
